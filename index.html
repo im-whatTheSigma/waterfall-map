@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>循聲・台灣瀑布地圖</title>
+<title>循聲：台灣瀑布地圖</title>
 <meta name="claude:search" content="一張台灣瀑布的互動地圖，標出北中南東各地瀑布的位置、落差、步道難度與交通方式。點選地圖上的瀑布可看介紹與作者實地走訪的筆記和照片，評價與路線則連到 Google 地圖。版面像一本野外觀察筆記，地圖、清單與落差比較圖並排。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +32,7 @@ header p{margin:0;color:var(--ink2);font-size:15px}
 header .stat{margin-inline-start:auto;color:var(--mute);font-size:14px}
 </style>
 <header>
-<h1>循聲・台灣瀑布地圖</h1>
+<h1>循聲：台灣瀑布地圖</h1>
 <p>把聽過、走過的瀑布放在同一張圖上：位置、落差、要走多遠，評價與照片連到 Google 地圖</p>
 <span class="stat num" id="stat"></span>
 </header>
@@ -61,6 +61,29 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 .key span{display:flex;align-items:center;gap:8px}
 .key i{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink2);background:var(--card)}
 .key i.me{background:var(--ink);border-color:var(--ink)}
+.pop{position:absolute;z-index:2;width:288px;max-height:calc(100% - 24px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.16);padding:0 0 14px}
+.pop[hidden]{display:none}
+.pop .ph{display:block;width:100%;height:168px;object-fit:cover;background:var(--raised);border-radius:13px 13px 0 0}
+.pop .cr{font-size:11px;color:var(--mute);padding:4px 14px 0;line-height:1.4}
+.pop .cr a{color:inherit}
+.pop h3{font-size:22px;padding:10px 44px 0 14px}
+.pop .pl{color:var(--mute);font-size:13px;margin:2px 14px 8px}
+.pop dl{margin:0 14px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font-size:14px}
+.pop dt{color:var(--mute)}.pop dd{margin:0}
+.pop .row{display:flex;gap:8px;flex-wrap:wrap;margin:0 14px}
+.pop .go{min-height:40px;font-size:14px}
+.pop .more{display:none;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.pop .x{position:absolute;top:8px;inset-inline-end:8px;width:36px;height:36px;border:0;border-radius:50%;background:var(--card);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.pop .x:hover{background:var(--raised)}
+.pop.nophoto h3{padding-inline-end:52px}
+.splash{position:absolute;z-index:1;width:0;height:0;pointer-events:none}
+.splash b{position:absolute;left:-24px;top:-24px;width:48px;height:48px;border:2px solid var(--acc);border-radius:50%;opacity:0;animation:ring .75s cubic-bezier(.22,1,.36,1) forwards}
+.splash b+b{animation-delay:.12s}
+.splash i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--acc);animation:drop .7s cubic-bezier(.3,.7,.4,1) forwards}
+@keyframes ring{0%{transform:scale(.15);opacity:.9}100%{transform:scale(1.4);opacity:0}}
+@keyframes drop{0%{transform:translate(0,0);opacity:1}45%{transform:translate(calc(var(--dx)*.6),var(--up));opacity:1}100%{transform:translate(var(--dx),var(--dn)) scale(.5);opacity:0}}
+@media(max-width:900px){.pop .more{display:inline-flex;align-items:center}}
+@media(max-width:560px){.pop{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-height:62%}.pop .ph{height:120px}}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.mapwrap{position:relative;top:0}#map{height:auto;aspect-ratio:600/820;max-height:72vh}}
 </style>
 <main>
@@ -71,6 +94,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 <g class="inset"><path class="land" d="M46.3,68.0L46.6,68.2L46.3,68.7L45.8,69.0L45.8,69.3L45.2,69.3L44.7,70L44.4,69.9L44.7,69.1L45.0,68.9L45.2,68.3L45.8,68.2L46.1,68.4ZM45.6,67.5L45.6,67.5L45.6,67.5ZM43.0,66.9L43.2,67.3L42.8,67.8L42.6,67.7L42.2,68.2L41.7,67.8L41.3,67.2L41.5,67.0L42.1,67.1ZM45.3,49.8L45.3,49.8L45.3,49.8ZM40.7,49.1L41.0,49.3L41.6,49.4L41.2,50.2L41.8,50.7L42.2,50.6L42.2,51.0L42.8,50.6L42.6,50.0L43.0,50.1L43.6,49.8L43.7,50.1L43.9,49.8L44.7,49.9L44.4,50.7L44.2,50.8L43.8,51.4L43.6,51.1L43.3,51.3L43.3,51.6L42.8,52.1L42.3,51.8L41.9,52.0L41.3,52.6L41.2,52.2L40.7,52.3L40.4,51.9L40.0,51.9L40.2,51.5L40.7,50.7L40.3,50.6L40.7,50.3L40.8,49.8L40.5,49.6ZM47.3,43.3L47.6,43.3L47.7,43.7L48.1,43.7L48.1,44.4L48.7,44.2L48.8,44.7L48.4,45.0L48.1,44.8L47.4,44.8L47.3,45.2L47.0,45.1L46.8,45.5L46.5,45.1L45.6,45.4L45.3,45.7L45.3,46.7L45.2,47.3L44.8,47.4L44.7,46.4L45.2,45.7L44.9,44.9L45.2,44.9L45.8,44.4L46.2,44.5ZM47.9,42.2L47.8,42.7L47.4,43.0L47.2,42.8L47.4,42.3ZM48.4,41.8L48.8,41.8L48.2,42.0ZM46.7,39.3L46.7,39.6L46.9,39.9L46.6,40.1L46.6,40.6L46.0,40.7L45.8,40.2L46.2,40.0L46.0,39.6ZM66.5,33.5L66.0,34.1L65.6,34.1L65.8,33.7L66.5,33.2ZM87.3,30L87.6,30.5L87.4,31.0L88.3,31.1L88.6,30.4L89.0,30.5L88.8,30.8L89.2,31.1L89.5,30.9L89.9,31.6L89.4,31.6L89.2,31.3L88.8,31.9L88.4,32.4L87.8,32.1L87.7,32.5L87.5,32.2L87.7,31.2L87.4,31.1L87.1,31.4L87.0,30.3L86.5,31.0L86.4,30.5L86.9,30.3L86.8,30.0Z"/><text x="104" y="56">連江</text><path class="land" d="M30.3,130.0L30.0,130.0L30,129.7L30.5,129.8ZM30.4,129.0L30.6,129.3L31.0,129.5L30.8,129.7L30.4,129.5L30.3,129.2ZM35.0,125.5L35.6,125.7L35.9,126.0L36.1,126.1L36.0,126.8L35.7,127.4L35.4,127.3L35.2,127.4L35.1,127.7L34.6,128.1L34.6,127.9L34.1,128.0L33.8,128.5L33.4,128.2L33.1,128.2L33.3,127.5L33.3,127.1L33.7,126.6L33.9,126.0L34.0,125.7L34.6,125.5ZM36.5,125.6L36.0,125.7L36.2,125.4ZM43.6,121.1L43.7,121.3L44.0,121.2L44.7,121.5L44.6,121.7L44.8,122.1L45.6,122.3L45.6,122.7L45.9,123.2L45.9,123.4L46.2,123.9L46.6,123.9L46.6,124.1L46.3,124.3L46.3,124.8L46.5,125.2L46.7,125.5L47.0,125.7L46.7,126.4L46.3,126.4L46.2,126.6L46.5,126.9L46.2,127.3L46.0,127.2L45.9,127.7L45.4,127.9L45.3,128.1L44.9,128.3L44.4,128.4L44.7,127.8L44.4,127.4L43.5,127.1L43.5,126.9L43.1,126.7L42.2,126.7L41.5,126.9L40.5,127.4L40.2,127.7L40.2,127.9L39.9,128.2L39.7,128.6L39.5,129.3L39.1,129.5L38.7,129.6L38.7,129.4L38.2,129.3L37.9,129.0L37.5,129.0L37.5,128.8L37.2,128.5L36.5,128.0L36.7,127.8L37.2,127.7L37.8,126.6L37.8,126.1L37.5,125.5L37.4,125.1L37.0,124.4L37.0,124.2L37.3,123.5L37.7,123.3L38.1,123.2L38.6,123.3L39.0,123.7L39.3,124.2L39.7,124.4L40.1,124.4L40.4,124.6L41.0,124.6L41.9,123.8L42.0,123.5L42.2,123.3L42.1,122.5L42.5,122.3L42.8,121.8L43.0,121.7L42.8,121.5L42.9,121.3L43.3,121.4L43.4,121.0ZM99.7,94.7L100,94.8L99.7,95.2L99.2,95.0L99.6,94.6ZM98.8,94.5L98.8,94.7L98.3,94.6L98.1,94.1L98.1,93.9L98.7,94.2Z"/><text x="104" y="118">金門</text></g>
 <g id="pins"></g><g id="tags"></g>
 </svg>
+<div class="pop" id="pop" role="dialog" aria-labelledby="pop-h" hidden></div>
 <div class="mapbar" role="group" aria-label="地圖範圍"><button id="z-all" aria-pressed="true">全台</button><button id="z-north" aria-pressed="false">北部放大</button></div>
 <div class="key"><span><i class="me"></i>作者走訪過</span><span><i></i>其他瀑布</span><span>線愈長，落差愈大</span></div>
 </section>
@@ -90,6 +114,7 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 #list .n{font-weight:500;display:flex;gap:8px;align-items:center}
 #list .n small{font-weight:400;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 6px}
 #list .p{grid-column:1;color:var(--mute);font-size:13px}
+#list .p .k{margin-inline-start:12px}
 #list .r{grid-row:1/3;grid-column:2;text-align:end;font-size:13px;color:var(--ink2);align-self:center}
 .dots{display:inline-flex;gap:3px;vertical-align:middle}
 .dots b{width:6px;height:6px;border-radius:50%;background:var(--line)}
@@ -129,6 +154,8 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;
 blockquote{margin:16px 0 0;padding:0 0 0 16px;border-inline-start:2px solid var(--acc);font-family:"Noto Serif TC",serif;font-size:17px;line-height:1.8}
 blockquote cite{display:block;font:13px "Noto Sans TC",sans-serif;color:var(--mute);margin-top:8px;font-style:normal}
 .src{font-size:12px;color:var(--mute);margin-top:12px}
+.d-ph{margin:0 0 16px}.d-ph img{display:block;width:100%;max-height:340px;object-fit:cover;border-radius:12px;background:var(--raised)}
+.d-ph figcaption{font-size:12px;color:var(--mute);margin-top:6px}.d-ph a{color:inherit}
 </style>
 <article id="detail" aria-live="polite"></article>
 </section>
@@ -159,10 +186,11 @@ footer p{margin:4px 0}
 <footer>
 <p>瀑布位置為約略位置，導航請用各瀑布頁面的 Google 地圖連結。步道與開放狀況常因颱風、整修而改變，出發前請查詢管理單位公告。</p>
 <p>步道難度（一到四點）是依步道長度、坡度與路面整理的參考。遊客評價、最新照片與開放時間，請看各瀑布的 Google 地圖頁面。</p>
+<p>瀑布照片除了作者拍攝的之外，都來自 Wikimedia Commons，攝影者與授權標在每張照片下方。瀑布資料整理自維基百科與各管理單位。</p>
 <p>這張地圖是自然書寫小書《循聲》的附錄，作者蔡承叡。</p>
 </footer>
 
-<script type="application/json" id="data">[{"id":"shifen","name":"十分瀑布","alias":"台灣尼加拉瀑布","place":"新北市平溪區","region":"北","lon":121.7877,"lat":25.0494,"drop":20,"dropText":"落差約 20 公尺，寬約 40 公尺","kind":"簾幕式","trail":"十分遊客中心經友善步道步行約 15 分鐘，以緩坡取代階梯","diff":1,"note":"基隆河上游，岩層傾向與水流相反的逆斜層瀑布，全台最寬的簾幕式瀑布。晴天水霧裡常見彩虹，舊稱「彩虹淵」。","author":true,"src":"新北市觀光旅遊局","x":531.1,"y":85.8},{"id":"yanjingdong","name":"眼鏡洞瀑布","place":"新北市平溪區","region":"北","lon":121.7795,"lat":25.0466,"drop":6,"dropText":"高約 6 公尺，寬約 6 公尺","kind":"侵蝕型","trail":"位在前往十分瀑布的步道旁","diff":1,"note":"河水把瀑壁向內侵蝕出兩個凹洞，看起來像一副眼鏡，因此得名。","src":"新北市觀光旅遊局","x":529.4,"y":86.5},{"id":"wanggu","name":"望古瀑布","place":"新北市平溪區","region":"北","lon":121.7605,"lat":25.0362,"drop":null,"dropText":"共四層，可接近的是第一、二層","kind":"多層簾幕式","trail":"望古車站步行約 10 多分鐘，賞瀑步道約 500 公尺，入口一小段陡階","diff":1,"note":"望古坑溪切出的溪谷，水簾落入碧綠深潭，平溪線上最安靜的一站。","src":"微笑台灣","x":525.5,"y":88.8},{"id":"lingjiao","name":"嶺腳瀑布","place":"新北市平溪區","region":"北","lon":121.7458,"lat":25.0326,"drop":null,"dropText":"簾幕式，落差資料不一","kind":"簾幕式","trail":"嶺腳車站步行約 5 分鐘","diff":1,"note":"與望古瀑布之間有嶺腳寮山步道相連，可以從望古一路走到嶺腳。","src":"微笑台灣","x":522.5,"y":89.6},{"id":"sandiaoling","name":"三貂嶺瀑布群","alias":"合谷、摩天、枇杷洞","place":"新北市瑞芳區","region":"北","lon":121.8262,"lat":25.0705,"drop":null,"dropText":"三座瀑布：合谷、摩天（月眉洞）、枇杷洞","kind":"瀑布群","trail":"步道長約 2.71 公里，約 1 小時 15 分鐘，部分路段陡","diff":3,"note":"從沒有公路可到的三貂嶺車站起步，沿途有壺穴與岩窟。","src":"微笑台灣","x":539,"y":81.1},{"id":"xiufeng","name":"秀峰瀑布","place":"新北市汐止區","region":"北","lon":121.6605,"lat":25.0775,"drop":12,"dropText":"十餘公尺的細長水鏈","kind":"細瀑","trail":"大尖山天秀宮附近入口，穿過「一線天」岩縫，石階濕滑，來回約 30 分鐘","diff":2,"note":"兩塊砂岩相抵擠出的「一線天」是必經的門。瀑布不大，但沒有人工攔水堰，可以走到水柱下方。","author":true,"src":"作者實地走訪","x":505,"y":79.5},{"id":"jiadong","name":"茄苳瀑布","place":"新北市汐止區","region":"北","lon":121.6672,"lat":25.0862,"drop":null,"dropText":"上下數層","kind":"多層","trail":"可從馥記山莊進入，或走茄苳古道","diff":2,"note":"大尖山區規模最大的瀑布，絲綢般的水流從陡壁落入清潭。","src":"新北市觀光旅遊局","x":506.4,"y":77.5},{"id":"juansi","name":"絹絲瀑布","place":"台北市士林區（陽明山）","region":"北","lon":121.5642,"lat":25.1598,"drop":null,"dropText":"細長單瀑","kind":"細瀑","trail":"菁山路入口步行約 30 分鐘，步道全長約 2.2 公里，屬金包里魚路古道的一段","diff":1,"note":"沿著舊水圳走進林子，水流細得像一條白色絲帶。","src":"微笑台灣","x":485.3,"y":60.8},{"id":"yinhe","name":"銀河洞瀑布","place":"新北市新店區","region":"北","lon":121.5862,"lat":24.9582,"drop":null,"dropText":"從山腰斷崖凌空落下","kind":"水濂洞","trail":"銀河路登山口步行約 15 分鐘，全線約 2.2 公里可接貓空；以階梯為主，雨後濕滑","diff":2,"note":"瀑布後方的岩洞裡有百年小廟，可以從洞內看著水簾。","src":"蕃薯藤旅遊等遊記整理","x":489.8,"y":106.5},{"id":"neidong","name":"內洞瀑布","alias":"信賢瀑布、娃娃谷瀑布","place":"新北市烏來區","region":"北","lon":121.5357,"lat":24.8297,"drop":null,"dropText":"三層","kind":"多層","trail":"內洞國家森林遊樂區觀瀑步道約 1 公里，平坦無障礙","diff":1,"note":"南勢溪與內洞溪交會處，藏在濃密的低海拔森林裡。曾被票選為台灣最美的瀑布。","author":"mention","src":"交通部觀光署","x":479.4,"y":135.5},{"id":"manyueyuan","name":"滿月圓瀑布","place":"新北市三峽區（滿月圓國家森林遊樂區）","region":"北","lon":121.4545,"lat":24.8318,"drop":null,"dropText":"上段被十餘公尺高的岩壁遮住","kind":"巨石分流","trail":"園區內四條步道可連成環狀；自導式步道約 1.2 公里，三分之一是上坡階梯（需購票入園）","diff":2,"note":"一塊巨石卡在瀑布中段，把直落的水劈成好幾股。從滿月小橋只看得到一半，要爬上觀瀑亭才看得到全貌。十二月前後有低海拔楓紅。","author":true,"src":"作者實地走訪、微笑台灣、食尚玩家","x":462.8,"y":135},{"id":"chunu","name":"處女瀑布","place":"新北市三峽區（滿月圓國家森林遊樂區）","region":"北","lon":121.4561,"lat":24.8327,"drop":20,"dropText":"二十幾公尺（作者目測）","kind":"單瀑","trail":"與滿月圓瀑布同一區，旁邊有三層樓高的觀瀑亭","diff":2,"note":"比滿月圓瀑布溫柔，晴天時水霧裡常看得到彩虹。","author":"mention","src":"作者實地走訪、微笑台灣","x":463.1,"y":134.8},{"id":"xiaowulai","name":"小烏來瀑布","place":"桃園市復興區","region":"北","lon":121.3898,"lat":24.8143,"drop":50,"dropText":"分三層，中段直墜約 50 公尺","kind":"斷層懸谷型","trail":"小烏來風景區內，天空步道懸在瀑布上方（需購票，休園日請先查詢）","diff":1,"note":"宇內溪在狹窄溪谷頂端遇到斷層，水從左側缺口直落深潭，冬天也很少乾。","src":"交通部觀光署","x":449.5,"y":139},{"id":"wufengqi","name":"五峰旗瀑布","place":"宜蘭縣礁溪鄉","region":"東","lon":121.7517,"lat":24.8395,"drop":100,"dropText":"三層合計約 100 公尺（約 20、30、50 公尺）","kind":"多層","trail":"第一層約 10 分鐘，走到第三層來回約 1 小時，石階為主","diff":2,"note":"礁溪溫泉區後方，步道可延伸到聖母山莊與抹茶山。","src":"攜程、食尚玩家等遊記整理","x":523.7,"y":133.3},{"id":"luoshan","name":"羅山瀑布","place":"花蓮縣富里鄉","region":"東","lon":121.3006,"lat":23.2066,"drop":120,"dropText":"總落差約 120 公尺（上層約 100、下層約 20）","kind":"斷層瀑布","trail":"木棧道步道，有多處觀景平台，無法直達最底部深潭","diff":2,"note":"海岸山脈的斷層瀑布，從台 9 線就能看見一道細細的銀鍊；也是羅山有機村的水源。","src":"農業部","x":431.2,"y":499.9},{"id":"songlongyan","name":"松瀧岩瀑布","place":"南投縣竹山鎮（杉林溪）","region":"中","lon":120.7905,"lat":23.6375,"drop":38,"dropText":"約 38 公尺以上","kind":"岩洞瀑布","trail":"杉林溪園區內，有接駁車到松瀧部落；環狀步道約 55 分鐘（需購票入園）","diff":1,"note":"瀑布旁是寬約 68 公尺的天然砂岩洞，頂上有倒懸的鐘乳石。","src":"uptogo、杉林溪園區資料整理","x":326.6,"y":403.6},{"id":"jiaolong","name":"蛟龍瀑布","place":"嘉義縣阿里山鄉豐山","region":"中","lon":120.7661,"lat":23.5537,"drop":600,"dropText":"落差說法不一，約 600 至 846 公尺","kind":"季節性懸瀑","trail":"沒有正式觀瀑步道，只能遠望；蛟龍峽谷落石多、山洪難逃生，請勿進入","diff":4,"note":"台灣已知落差最大的瀑布，大雨或颱風後水量最壯，幾天後就明顯變小。","src":"維基百科、自由時報、TVBS","x":321.6,"y":422.4},{"id":"shuangliu","name":"雙流瀑布","place":"屏東縣獅子鄉","region":"南","lon":120.8148,"lat":22.2155,"drop":25,"dropText":"落差約 20 至 25 公尺","kind":"單瀑","trail":"雙流國家森林遊樂區瀑布步道約 3 公里，來回約 2 小時，途中要跳石過溪","diff":3,"note":"楓港溪上游兩條源流交會處，園內蝶類約一百三十種。","src":"林業及自然保育署、微笑台灣","x":331.6,"y":720.2}]</script>
+<script type="application/json" id="data">[{"id":"shifen","name":"十分瀑布","alias":"台灣尼加拉瀑布","place":"新北市平溪區","region":"北","lon":121.7877,"lat":25.0494,"drop":20,"dropText":"落差約 20 公尺，寬約 40 公尺","kind":"簾幕式","trail":"十分遊客中心經友善步道步行約 15 分鐘，以緩坡取代階梯","diff":1,"note":"基隆河上游，岩層傾向與水流相反的逆斜層瀑布，全台最寬的簾幕式瀑布。晴天水霧裡常見彩虹，舊稱「彩虹淵」。","author":true,"src":"新北市觀光旅遊局","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Shifen_Waterfall_with_beautiful_emerald_water.jpg/960px-Shifen_Waterfall_with_beautiful_emerald_water.jpg","by":"YangChen(TW)","lic":"CC BY 2.0","licUrl":"https://creativecommons.org/licenses/by/2.0","page":"https://commons.wikimedia.org/wiki/File:Shifen_Waterfall_with_beautiful_emerald_water.jpg"},"x":531.1,"y":85.8},{"id":"yanjingdong","name":"眼鏡洞瀑布","place":"新北市平溪區","region":"北","lon":121.7795,"lat":25.0466,"drop":6,"dropText":"高約 6 公尺，寬約 6 公尺","kind":"侵蝕型","trail":"位在前往十分瀑布的步道旁","diff":1,"note":"河水把瀑壁向內侵蝕出兩個凹洞，看起來像一副眼鏡，因此得名。","src":"新北市觀光旅遊局","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Glasses_Hole_Waterfall_20151005a.jpg/960px-Glasses_Hole_Waterfall_20151005a.jpg","by":"lienyuan lee","lic":"CC BY 3.0","licUrl":"https://creativecommons.org/licenses/by/3.0","page":"https://commons.wikimedia.org/wiki/File:Glasses_Hole_Waterfall_20151005a.jpg"},"x":529.4,"y":86.5},{"id":"wanggu","name":"望古瀑布","place":"新北市平溪區","region":"北","lon":121.7605,"lat":25.0362,"drop":null,"dropText":"共四層，可接近的是第一、二層","kind":"多層簾幕式","trail":"望古車站步行約 10 多分鐘，賞瀑步道約 500 公尺，入口一小段陡階","diff":1,"note":"望古坑溪切出的溪谷，水簾落入碧綠深潭，平溪線上最安靜的一站。","src":"微笑台灣","x":525.5,"y":88.8},{"id":"lingjiao","name":"嶺腳瀑布","place":"新北市平溪區","region":"北","lon":121.7458,"lat":25.0326,"drop":null,"dropText":"簾幕式，落差資料不一","kind":"簾幕式","trail":"嶺腳車站步行約 5 分鐘","diff":1,"note":"與望古瀑布之間有嶺腳寮山步道相連，可以從望古一路走到嶺腳。","src":"微笑台灣","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/%E5%B6%BA%E8%85%B3%E7%80%91%E5%B8%83.jpg/960px-%E5%B6%BA%E8%85%B3%E7%80%91%E5%B8%83.jpg","by":"E21201","lic":"CC BY-SA 4.0","licUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:%E5%B6%BA%E8%85%B3%E7%80%91%E5%B8%83.jpg"},"x":522.5,"y":89.6},{"id":"sandiaoling","name":"三貂嶺瀑布群","alias":"合谷、摩天、枇杷洞","place":"新北市瑞芳區","region":"北","lon":121.8262,"lat":25.0705,"drop":null,"dropText":"三座瀑布：合谷、摩天（月眉洞）、枇杷洞","kind":"瀑布群","trail":"步道長約 2.71 公里，約 1 小時 15 分鐘，部分路段陡","diff":3,"note":"從沒有公路可到的三貂嶺車站起步，沿途有壺穴與岩窟。","src":"微笑台灣","x":539,"y":81.1},{"id":"xiufeng","name":"秀峰瀑布","place":"新北市汐止區","region":"北","lon":121.6605,"lat":25.0775,"drop":12,"dropText":"十餘公尺的細長水鏈","kind":"細瀑","trail":"大尖山天秀宮附近入口，穿過「一線天」岩縫，石階濕滑，來回約 30 分鐘","diff":2,"note":"兩塊砂岩相抵擠出的「一線天」是必經的門。瀑布不大，但沒有人工攔水堰，可以走到水柱下方。","author":true,"src":"作者實地走訪","x":505,"y":79.5},{"id":"jiadong","name":"茄苳瀑布","place":"新北市汐止區","region":"北","lon":121.6672,"lat":25.0862,"drop":null,"dropText":"上下數層","kind":"多層","trail":"可從馥記山莊進入，或走茄苳古道","diff":2,"note":"大尖山區規模最大的瀑布，絲綢般的水流從陡壁落入清潭。","src":"新北市觀光旅遊局","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/%E8%8C%84%E8%8B%B3%E7%80%91%E5%B8%83_Qiedong_Cascade_-_panoramio.jpg/960px-%E8%8C%84%E8%8B%B3%E7%80%91%E5%B8%83_Qiedong_Cascade_-_panoramio.jpg","by":"lienyuan lee","lic":"CC BY 3.0","licUrl":"https://creativecommons.org/licenses/by/3.0","page":"https://commons.wikimedia.org/wiki/File:%E8%8C%84%E8%8B%B3%E7%80%91%E5%B8%83_Qiedong_Cascade_-_panoramio.jpg"},"x":506.4,"y":77.5},{"id":"juansi","name":"絹絲瀑布","place":"台北市士林區（陽明山）","region":"北","lon":121.5642,"lat":25.1598,"drop":null,"dropText":"細長單瀑","kind":"細瀑","trail":"菁山路入口步行約 30 分鐘，步道全長約 2.2 公里，屬金包里魚路古道的一段","diff":1,"note":"沿著舊水圳走進林子，水流細得像一條白色絲帶。","src":"微笑台灣","photo":{"src":"https://upload.wikimedia.org/wikipedia/commons/7/7f/Yangmingshan_080320_13.jpg","by":"ResTpeTw","lic":"CC BY-SA 4.0","licUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Yangmingshan_080320_13.jpg"},"x":485.3,"y":60.8},{"id":"yinhe","name":"銀河洞瀑布","place":"新北市新店區","region":"北","lon":121.5862,"lat":24.9582,"drop":null,"dropText":"從山腰斷崖凌空落下","kind":"水濂洞","trail":"銀河路登山口步行約 15 分鐘，全線約 2.2 公里可接貓空；以階梯為主，雨後濕滑","diff":2,"note":"瀑布後方的岩洞裡有百年小廟，可以從洞內看著水簾。","src":"蕃薯藤旅遊等遊記整理","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/%E7%94%B1%E8%A7%80%E6%99%AF%E5%8F%B0%E5%BE%8C%E6%96%B9%E6%8B%8D%E6%94%9D%E9%8A%80%E6%B2%B3%E6%B4%9E%E7%80%91%E5%B8%83.jpg/960px-%E7%94%B1%E8%A7%80%E6%99%AF%E5%8F%B0%E5%BE%8C%E6%96%B9%E6%8B%8D%E6%94%9D%E9%8A%80%E6%B2%B3%E6%B4%9E%E7%80%91%E5%B8%83.jpg","by":"Pipi","lic":"Public domain","licUrl":"","page":"https://commons.wikimedia.org/wiki/File:%E7%94%B1%E8%A7%80%E6%99%AF%E5%8F%B0%E5%BE%8C%E6%96%B9%E6%8B%8D%E6%94%9D%E9%8A%80%E6%B2%B3%E6%B4%9E%E7%80%91%E5%B8%83.jpg"},"x":489.8,"y":106.5},{"id":"neidong","name":"內洞瀑布","alias":"信賢瀑布、娃娃谷瀑布","place":"新北市烏來區","region":"北","lon":121.5357,"lat":24.8297,"drop":null,"dropText":"三層","kind":"多層","trail":"內洞國家森林遊樂區觀瀑步道約 1 公里，平坦無障礙","diff":1,"note":"南勢溪與內洞溪交會處，藏在濃密的低海拔森林裡。曾被票選為台灣最美的瀑布。","author":"mention","src":"交通部觀光署","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Neidong_Waterfall_with_plenty_of_water.jpg/960px-Neidong_Waterfall_with_plenty_of_water.jpg","by":"Ken Marshall","lic":"CC BY 2.0","licUrl":"https://creativecommons.org/licenses/by/2.0","page":"https://commons.wikimedia.org/wiki/File:Neidong_Waterfall_with_plenty_of_water.jpg"},"x":479.4,"y":135.5},{"id":"manyueyuan","name":"滿月圓瀑布","place":"新北市三峽區（滿月圓國家森林遊樂區）","region":"北","lon":121.4545,"lat":24.8318,"drop":null,"dropText":"上段被十餘公尺高的岩壁遮住","kind":"巨石分流","trail":"園區內四條步道可連成環狀；自導式步道約 1.2 公里，三分之一是上坡階梯（需購票入園）","diff":2,"note":"一塊巨石卡在瀑布中段，把直落的水劈成好幾股。從滿月小橋只看得到一半，要爬上觀瀑亭才看得到全貌。十二月前後有低海拔楓紅。","author":true,"src":"作者實地走訪、微笑台灣、食尚玩家","photo":{"src":"https://upload.wikimedia.org/wikipedia/commons/d/d3/Man_Yue_Yuan_Waterfall.JPG","by":"Hakkatw","lic":"CC BY-SA 3.0","licUrl":"https://creativecommons.org/licenses/by-sa/3.0","page":"https://commons.wikimedia.org/wiki/File:Man_Yue_Yuan_Waterfall.JPG"},"x":462.8,"y":135},{"id":"chunu","name":"處女瀑布","place":"新北市三峽區（滿月圓國家森林遊樂區）","region":"北","lon":121.4561,"lat":24.8327,"drop":20,"dropText":"二十幾公尺（作者目測）","kind":"單瀑","trail":"與滿月圓瀑布同一區，旁邊有三層樓高的觀瀑亭","diff":2,"note":"比滿月圓瀑布溫柔，晴天時水霧裡常看得到彩虹。","author":"mention","src":"作者實地走訪、微笑台灣","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/%E6%BB%BF%E6%9C%88%E5%9C%93%E8%99%95%E5%A5%B3%E7%80%91%E5%B8%83_Manyueyuan_Virgin_Fall_-_panoramio.jpg/960px-%E6%BB%BF%E6%9C%88%E5%9C%93%E8%99%95%E5%A5%B3%E7%80%91%E5%B8%83_Manyueyuan_Virgin_Fall_-_panoramio.jpg","by":"lienyuan lee","lic":"CC BY 3.0","licUrl":"https://creativecommons.org/licenses/by/3.0","page":"https://commons.wikimedia.org/wiki/File:%E6%BB%BF%E6%9C%88%E5%9C%93%E8%99%95%E5%A5%B3%E7%80%91%E5%B8%83_Manyueyuan_Virgin_Fall_-_panoramio.jpg"},"x":463.1,"y":134.8},{"id":"xiaowulai","name":"小烏來瀑布","place":"桃園市復興區","region":"北","lon":121.3898,"lat":24.8143,"drop":50,"dropText":"分三層，中段直墜約 50 公尺","kind":"斷層懸谷型","trail":"小烏來風景區內，天空步道懸在瀑布上方（需購票，休園日請先查詢）","diff":1,"note":"宇內溪在狹窄溪谷頂端遇到斷層，水從左側缺口直落深潭，冬天也很少乾。","src":"交通部觀光署","photo":{"src":"https://upload.wikimedia.org/wikipedia/commons/0/03/%E7%94%B1%E7%80%91%E5%BA%95%E6%8B%8D%E6%94%9D%E5%B0%8F%E7%83%8F%E4%BE%86%E7%80%91%E5%B8%83.JPG","by":"Pipi","lic":"Public domain","licUrl":"","page":"https://commons.wikimedia.org/wiki/File:%E7%94%B1%E7%80%91%E5%BA%95%E6%8B%8D%E6%94%9D%E5%B0%8F%E7%83%8F%E4%BE%86%E7%80%91%E5%B8%83.JPG"},"x":449.5,"y":139},{"id":"wufengqi","name":"五峰旗瀑布","place":"宜蘭縣礁溪鄉","region":"東","lon":121.7517,"lat":24.8395,"drop":100,"dropText":"三層合計約 100 公尺（約 20、30、50 公尺）","kind":"多層","trail":"第一層約 10 分鐘，走到第三層來回約 1 小時，石階為主","diff":2,"note":"礁溪溫泉區後方，步道可延伸到聖母山莊與抹茶山。","src":"攜程、食尚玩家等遊記整理","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Wufengqi_Falls_Taiwan.jpeg/960px-Wufengqi_Falls_Taiwan.jpeg","by":"Andrewhaimerl","lic":"CC BY-SA 4.0","licUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Wufengqi_Falls_Taiwan.jpeg"},"x":523.7,"y":133.3},{"id":"luoshan","name":"羅山瀑布","place":"花蓮縣富里鄉","region":"東","lon":121.3006,"lat":23.2066,"drop":120,"dropText":"總落差約 120 公尺（上層約 100、下層約 20）","kind":"斷層瀑布","trail":"木棧道步道，有多處觀景平台，無法直達最底部深潭","diff":2,"note":"海岸山脈的斷層瀑布，從台 9 線就能看見一道細細的銀鍊；也是羅山有機村的水源。","src":"農業部","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/%E7%BE%85%E5%B1%B1%E7%80%91%E5%B8%83.jpg/960px-%E7%BE%85%E5%B1%B1%E7%80%91%E5%B8%83.jpg","by":"Pipi","lic":"Public domain","licUrl":"","page":"https://commons.wikimedia.org/wiki/File:%E7%BE%85%E5%B1%B1%E7%80%91%E5%B8%83.jpg"},"x":431.2,"y":499.9},{"id":"songlongyan","name":"松瀧岩瀑布","place":"南投縣竹山鎮（杉林溪）","region":"中","lon":120.7905,"lat":23.6375,"drop":38,"dropText":"約 38 公尺以上","kind":"岩洞瀑布","trail":"杉林溪園區內，有接駁車到松瀧部落；環狀步道約 55 分鐘（需購票入園）","diff":1,"note":"瀑布旁是寬約 68 公尺的天然砂岩洞，頂上有倒懸的鐘乳石。","src":"uptogo、杉林溪園區資料整理","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Sunglungyen_Waterfall_20240313.jpg/960px-Sunglungyen_Waterfall_20240313.jpg","by":"阿道","lic":"CC BY-SA 4.0","licUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Sunglungyen_Waterfall_20240313.jpg"},"x":326.6,"y":403.6},{"id":"jiaolong","name":"蛟龍瀑布","place":"嘉義縣阿里山鄉豐山","region":"中","lon":120.7661,"lat":23.5537,"drop":600,"dropText":"落差說法不一，約 600 至 846 公尺","kind":"季節性懸瀑","trail":"沒有正式觀瀑步道，只能遠望；蛟龍峽谷落石多、山洪難逃生，請勿進入","diff":4,"note":"台灣已知落差最大的瀑布，大雨或颱風後水量最壯，幾天後就明顯變小。","src":"維基百科、自由時報、TVBS","photo":{"src":"https://upload.wikimedia.org/wikipedia/commons/0/03/%E8%BF%91%E8%A7%80%E8%B1%90%E5%B1%B1%E8%9B%9F%E9%BE%8D%E7%80%91%E5%B8%83...JPG","by":"Johnny.sj6135","lic":"CC BY-SA 3.0","licUrl":"https://creativecommons.org/licenses/by-sa/3.0","page":"https://commons.wikimedia.org/wiki/File:%E8%BF%91%E8%A7%80%E8%B1%90%E5%B1%B1%E8%9B%9F%E9%BE%8D%E7%80%91%E5%B8%83...JPG"},"x":321.6,"y":422.4},{"id":"shuangliu","name":"雙流瀑布","place":"屏東縣獅子鄉","region":"南","lon":120.8148,"lat":22.2155,"drop":25,"dropText":"落差約 20 至 25 公尺","kind":"單瀑","trail":"雙流國家森林遊樂區瀑布步道約 3 公里，來回約 2 小時，途中要跳石過溪","diff":3,"note":"楓港溪上游兩條源流交會處，園內蝶類約一百三十種。","src":"林業及自然保育署、微笑台灣","x":331.6,"y":720.2},{"id":"wulai","name":"烏來瀑布","alias":"雲仙瀑布、白絲瀑布","place":"新北市烏來區","region":"北","lon":121.552,"lat":24.8475,"drop":80,"dropText":"落差約 80 公尺","kind":"懸谷式","trail":"從烏來老街搭台車，終點站就是瀑布；也可以搭空中纜車到瀑布上方","diff":1,"note":"北台灣落差最大的瀑布，當地人叫它「懸水」。纜車上可以看到瀑布全景，上游還藏著兩層。","src":"維基百科","photo":{"src":"https://upload.wikimedia.org/wikipedia/commons/a/af/%E7%83%8F%E4%BE%86%E7%80%91%E5%B8%83%E4%B8%8B%E5%B1%A4.jpg","by":"Pipi","lic":"Public domain","licUrl":"","page":"https://commons.wikimedia.org/wiki/File:%E7%83%8F%E4%BE%86%E7%80%91%E5%B8%83%E4%B8%8B%E5%B1%A4.jpg"},"x":482.8,"y":131.5},{"id":"huangjin","name":"黃金瀑布","place":"新北市瑞芳區","region":"北","lon":121.8615,"lat":25.1172,"drop":null,"dropText":"寬約 100 公尺，四個階地，每階高約 10 公尺","kind":"礦山排水","trail":"台 2 線轉北 34 縣道（金水公路），瀑布就在路旁","diff":1,"note":"礦山地下水溶出鐵與硫酸，把河床染成黃褐色。水的 pH 值約 3，又含砷，不能碰水、戲水。","src":"維基百科","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/%E7%91%9E%E8%8A%B3%E9%BB%83%E9%87%91%E7%80%91%E5%B8%83_-_panoramio.jpg/960px-%E7%91%9E%E8%8A%B3%E9%BB%83%E9%87%91%E7%80%91%E5%B8%83_-_panoramio.jpg","by":"Liu Dyson","lic":"CC BY 3.0","licUrl":"https://creativecommons.org/licenses/by/3.0","page":"https://commons.wikimedia.org/wiki/File:%E7%91%9E%E8%8A%B3%E9%BB%83%E9%87%91%E7%80%91%E5%B8%83_-_panoramio.jpg"},"x":546.2,"y":70.5},{"id":"yuanjue","name":"圓覺瀑布","place":"台北市內湖區","region":"北","lon":121.5946,"lat":25.0976,"drop":5,"dropText":"高約 5 公尺","kind":"砂岩瀑布","trail":"捷運大湖公園站附近的大溝溪步道往上游走，屬台北大縱走第四段；再往上是連續上坡到圓覺寺","diff":2,"note":"舊「內湖八景」之一。瀑布下方的巨石，是瀑布一路向後退留下的。","src":"維基百科","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/%E5%9C%93%E8%A6%BA%E7%80%91%E5%B8%83_-_panoramio.jpg/960px-%E5%9C%93%E8%A6%BA%E7%80%91%E5%B8%83_-_panoramio.jpg","by":"劉滾亮","lic":"CC BY 3.0","licUrl":"https://creativecommons.org/licenses/by/3.0","page":"https://commons.wikimedia.org/wiki/File:%E5%9C%93%E8%A6%BA%E7%80%91%E5%B8%83_-_panoramio.jpg"},"x":491.5,"y":74.9},{"id":"shengren","name":"聖人瀑布","place":"台北市士林區（內雙溪）","region":"北","lon":121.589,"lat":25.1279,"drop":17,"dropText":"高約 17 公尺，寬約 6 公尺","kind":"懸谷式","trail":"1993 年落石意外後封閉，只能在對岸遠望","diff":4,"note":"清朝叫「半山泉」，常是武俠片的外景地。","src":"維基百科","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Sheng_Ren_Pu_Bu.jpg/960px-Sheng_Ren_Pu_Bu.jpg","by":"Weihao.chiu","lic":"CC BY-SA 3.0","licUrl":"http://creativecommons.org/licenses/by-sa/3.0/","page":"https://commons.wikimedia.org/wiki/File:Sheng_Ren_Pu_Bu.jpg"},"x":490.4,"y":68.1},{"id":"paozilun","name":"炮仔崙瀑布","alias":"四龍瀑布","place":"新北市深坑區","region":"北","lon":121.608,"lat":24.9858,"drop":15,"dropText":"落差約 15 公尺","kind":"多道水柱","trail":"阿柔洋產業道路上的步道入口，步行約 10 分鐘","diff":1,"note":"豐水期有四道水柱一起落下。瀑布下的水潭整理過，可以戲水。","src":"維基百科","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Paozilun_falls.JPG/960px-Paozilun_falls.JPG","by":"Pipi","lic":"CC BY-SA 3.0","licUrl":"https://creativecommons.org/licenses/by-sa/3.0","page":"https://commons.wikimedia.org/wiki/File:Paozilun_falls.JPG"},"x":494.3,"y":100.2},{"id":"yunsen","name":"雲森瀑布","alias":"雲心瀑布","place":"新北市三峽區","region":"北","lon":121.4657,"lat":24.8339,"drop":20,"dropText":"雲心瀑布落差約 20 公尺，上下兩層","kind":"簾幕式","trail":"停車場上方入口，一般山徑，路標明顯，單程約 1.7 公里、40 分鐘","diff":2,"note":"中坑溪瀑布群裡最大的一座，下方溪谷寬又平，很適合坐下來看。就在滿月圓附近。","src":"維基百科","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Yunsen_Waterfall_flows_among_rocks.jpg/960px-Yunsen_Waterfall_flows_among_rocks.jpg","by":"Michael Chen","lic":"CC BY-SA 2.0","licUrl":"https://creativecommons.org/licenses/by-sa/2.0","page":"https://commons.wikimedia.org/wiki/File:Yunsen_Waterfall_flows_among_rocks.jpg"},"x":465.1,"y":134.6},{"id":"malikuang","name":"馬里光瀑布","alias":"抬耀瀑布","place":"新竹縣尖石鄉","region":"北","lon":121.3344,"lat":24.6411,"drop":60,"dropText":"落差約 60 公尺","kind":"包覆式懸谷","trail":"步道約 600 公尺，平緩好走；入口只能迴車，沒有停車位","diff":1,"note":"新竹縣最大的瀑布之一，岩壁把水流整個包起來。","src":"維基百科","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/2025_Mrqwang_Waterfall_M.jpg/960px-2025_Mrqwang_Waterfall_M.jpg","by":"Taiwankengo","lic":"CC BY-SA 4.0","licUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:2025_Mrqwang_Waterfall_M.jpg"},"x":438.2,"y":178.1},{"id":"aohua","name":"澳花瀑布","place":"宜蘭縣南澳鄉","region":"東","lon":121.7384,"lat":24.3525,"drop":47,"dropText":"落差約 47 公尺","kind":"逆斜型","trail":"溪邊停車場沿山谷小徑約十多分鐘，碎石路面濕滑","diff":2,"note":"三面都是峭壁，水從上方直落，聲音像打雷。","src":"維基百科","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Rgayurng_falls.jpg/960px-Rgayurng_falls.jpg","by":"Pipi","lic":"CC BY-SA 3.0","licUrl":"https://creativecommons.org/licenses/by-sa/3.0","page":"https://commons.wikimedia.org/wiki/File:Rgayurng_falls.jpg"},"x":521,"y":243.1},{"id":"baiyang","name":"白楊瀑布","place":"花蓮縣秀林鄉（太魯閣）","region":"東","lon":121.4744,"lat":24.1743,"drop":200,"dropText":"上下兩層，落差超過 200 公尺","kind":"斷崖瀑布","trail":"白楊步道約 2.1 公里，平整緩坡，終點觀景台遠望。2024 年花蓮地震後太魯閣步道多處封閉，出發前請查太魯閣國家公園公告","diff":1,"note":"太魯閣族稱它「達歐拉斯」，意思是斷崖瀑布。從觀景台只看得到約三分之二。","src":"維基百科","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Baiyang_falls.jpg/960px-Baiyang_falls.jpg","by":"Pipi","lic":"CC BY-SA 3.0","licUrl":"https://creativecommons.org/licenses/by-sa/3.0","page":"https://commons.wikimedia.org/wiki/File:Baiyang_falls.jpg"},"x":466.9,"y":283.2},{"id":"sakuer","name":"撒固兒瀑布","alias":"佐倉瀑布","place":"花蓮縣秀林鄉","region":"東","lon":121.5783,"lat":24.0232,"drop":18,"dropText":"高約 18 公尺","kind":"單瀑","trail":"撒固兒步道全長約 1.35 公里，平緩，有樹蔭","diff":1,"note":"以撒奇萊雅族撒固兒部落命名，早年是國福社區的水源。","src":"維基百科","x":488.2,"y":317.2},{"id":"xingang","name":"新港瀑布","alias":"麻荖漏山瀑布","place":"台東縣成功鎮","region":"東","lon":121.3393,"lat":23.1334,"drop":250,"dropText":"兩層，總落差約 250 公尺","kind":"多層","trail":"麻荖漏步道約 5.4 公里，後段溯溪而上，部分路段有繩索；終點無法到瀑布下方","diff":3,"note":"東部海岸落差最大的瀑布，早上水氣常映出彩虹。","src":"維基百科","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/%E8%87%AA%E4%B8%89%E4%BB%99%E5%8F%B0%E9%81%A0%E7%9C%BA%E7%9A%84%E6%96%B0%E6%B8%AF%E5%B1%B1%E8%88%87%E6%96%B0%E6%B8%AF%E7%80%91%E5%B8%83.jpg/960px-%E8%87%AA%E4%B8%89%E4%BB%99%E5%8F%B0%E9%81%A0%E7%9C%BA%E7%9A%84%E6%96%B0%E6%B8%AF%E5%B1%B1%E8%88%87%E6%96%B0%E6%B8%AF%E7%80%91%E5%B8%83.jpg","by":"Greenigor","lic":"CC BY-SA 4.0","licUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:%E8%87%AA%E4%B8%89%E4%BB%99%E5%8F%B0%E9%81%A0%E7%9C%BA%E7%9A%84%E6%96%B0%E6%B8%AF%E5%B1%B1%E8%88%87%E6%96%B0%E6%B8%AF%E7%80%91%E5%B8%83.jpg"},"x":439.2,"y":516.2},{"id":"baiyu","name":"白玉瀑布","place":"台東縣卑南鄉（知本）","region":"東","lon":121.0169,"lat":22.6881,"drop":50,"dropText":"高約 50 公尺","kind":"單瀑","trail":"知本溫泉區轉樂山產業道路，道路已封，要步行進入，經步道到瀑布下方","diff":2,"note":"日治時期叫「白玉瀧」。豐水期和枯水期差很多。","src":"維基百科","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Bai-Yu_Waterfall01.jpg/960px-Bai-Yu_Waterfall01.jpg","by":"Eric850130","lic":"CC BY-SA 4.0","licUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Bai-Yu_Waterfall01.jpg"},"x":373.1,"y":615.4},{"id":"taoshan","name":"桃山瀑布","alias":"煙聲瀑布","place":"台中市和平區（武陵）","region":"中","lon":121.3025,"lat":24.414,"drop":80,"dropText":"落差約 80 公尺","kind":"高山瀑布","trail":"桃山步道約 4.3 公里，爬升約 450 公尺，水泥路面之字形上坡","diff":3,"note":"海拔超過 2,200 公尺。豐水期水霧很大，岩壁上刻著「煙聲」兩字。","src":"維基百科","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/%E6%A1%83%E5%B1%B1%E7%80%91%E5%B8%83.jpg/960px-%E6%A1%83%E5%B1%B1%E7%80%91%E5%B8%83.jpg","by":"P1340","lic":"CC BY-SA 3.0","licUrl":"https://creativecommons.org/licenses/by-sa/3.0","page":"https://commons.wikimedia.org/wiki/File:%E6%A1%83%E5%B1%B1%E7%80%91%E5%B8%83.jpg"},"x":431.6,"y":229.3},{"id":"penglai","name":"蓬萊瀑布","place":"雲林縣古坑鄉（草嶺）","region":"中","lon":120.7086,"lat":23.5963,"drop":70,"dropText":"落差約 70 公尺","kind":"斷層瀑布","trail":"依指標到步道口，約 15 分鐘到觀景台","diff":1,"note":"冬天水少，遠看像一根曬衣服的竹竿，所以又叫「竹篙水」。","src":"維基百科","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/RBC8580_%E8%93%AC%E8%90%8A%E7%80%91%E5%B8%83.jpg/960px-RBC8580_%E8%93%AC%E8%90%8A%E7%80%91%E5%B8%83.jpg","by":"LiCheng Shih","lic":"CC BY 2.0","licUrl":"https://creativecommons.org/licenses/by/2.0","page":"https://commons.wikimedia.org/wiki/File:RBC8580_%E8%93%AC%E8%90%8A%E7%80%91%E5%B8%83.jpg"},"x":309.8,"y":412.8},{"id":"yunlong","name":"雲龍瀑布","place":"南投縣信義鄉（八通關古道）","region":"中","lon":120.9528,"lat":23.5558,"drop":175,"dropText":"四段，總落差約 175 公尺","kind":"懸谷式","trail":"東埔八通關古道登山口沿古道約 3.9 公里","diff":3,"note":"掛在古道旁的岩壁上，人稱「青山白練」。步道上只看得到下面三段。","src":"維基百科","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Noon_sun_shines_on_Yunlong_Waterfall.jpg/960px-Noon_sun_shines_on_Yunlong_Waterfall.jpg","by":"James Ho","lic":"CC BY-SA 2.0","licUrl":"https://creativecommons.org/licenses/by-sa/2.0","page":"https://commons.wikimedia.org/wiki/File:Noon_sun_shines_on_Yunlong_Waterfall.jpg"},"x":359.9,"y":421.9},{"id":"yuntan","name":"雲潭瀑布","place":"嘉義縣梅山鄉（瑞里）","region":"中","lon":120.6566,"lat":23.5328,"drop":100,"dropText":"三層，總落差約 100 公尺","kind":"多層","trail":"雲潭休息站入口，到下層共 617 階；第三層棧橋損毀，目前到不了","diff":2,"note":"「瑞里第一景」。天氣好常看得到彩虹，曾叫「落虹瀑布」。","src":"維基百科","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Yuntan_Waterfall.jpg/960px-Yuntan_Waterfall.jpg","by":"大雄 汪","lic":"CC BY-SA 2.0","licUrl":"https://creativecommons.org/licenses/by-sa/2.0","page":"https://commons.wikimedia.org/wiki/File:Yuntan_Waterfall.jpg"},"x":299.2,"y":427},{"id":"longgong","name":"龍宮瀑布","place":"嘉義縣梅山鄉（瑞峰）","region":"中","lon":120.6577,"lat":23.5544,"drop":90,"dropText":"落差約 90 公尺","kind":"水濂洞","trail":"竹坑溪步道約 2.3 公里，兩小時內可以走完","diff":2,"note":"瀑布上段有百公尺長的岩洞，步道就鑿在岩壁裡，從水簾後面走過。對面山壁是雷音瀑布。","src":"維基百科","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Longgong_Waterfall.jpg/960px-Longgong_Waterfall.jpg","by":"芳蘭 徐芳蘭","lic":"CC BY 2.0","licUrl":"https://creativecommons.org/licenses/by/2.0","page":"https://commons.wikimedia.org/wiki/File:Longgong_Waterfall.jpg"},"x":299.4,"y":422.2},{"id":"qingyun","name":"青雲瀑布","alias":"情人瀑布","place":"嘉義縣大埔鄉","region":"中","lon":120.6412,"lat":23.3014,"drop":null,"dropText":"水量豐沛，水潭寬","kind":"差異侵蝕","trail":"台 3 線大埔橋附近轉青山產業道路約 500 公尺，路旁就看得到","diff":1,"note":"砂岩和頁岩被侵蝕的速度不同，上方岩層比下方突出。","src":"維基百科","x":296,"y":478.8},{"id":"liangshan","name":"涼山瀑布","place":"屏東縣瑪家鄉","region":"南","lon":120.6468,"lat":22.6751,"drop":70,"dropText":"三層，外層約 15 公尺，內層約 70 公尺","kind":"多層","trail":"外層到內層約 40 分鐘，中間要涉水，小徑濕滑","diff":2,"note":"「涼山情歌」寫的就是這裡。南部有半年乾季，雨季後去比較壯觀。","src":"維基百科","photo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Liangshan_Waterfall_%28The_Third_Level%29.jpg/960px-Liangshan_Waterfall_%28The_Third_Level%29.jpg","by":"StevenK234","lic":"CC BY-SA 4.0","licUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Liangshan_Waterfall_(The_Third_Level).jpg"},"x":297.2,"y":618.3}]</script>
 <script>
 {
 const F=JSON.parse(document.getElementById('data').textContent);
@@ -181,7 +209,7 @@ const dots=(n,max=4)=>'<span class="dots" aria-label="'+n+' / '+max+'">'+Array.f
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 
 /* ---------- map ---------- */
-const svg=$('#map'),W=600,H=820;let vb=[0,0,W,H];
+const svg=$('#map'),wrap=$('.mapwrap'),pop=$('#pop'),W=600,H=820;let vb=[0,0,W,H],popId=null,fx=null,base='all';
 const VIEWS={all:[0,0,W,H],north:[443,44,112,135]};
 function drawPins(){
  const px=vb[2]/Math.max(svg.clientWidth,1);/* user units per screen px */
@@ -195,23 +223,70 @@ function drawPins(){
    +'<line x1="'+x+'" y1="'+(y-L)+'" x2="'+x+'" y2="'+(y-r)+'" stroke-width="'+(1.5*px)+'"/>'
    +'<circle class="pool" cx="'+x+'" cy="'+y+'" r="'+r+'" stroke-width="'+(1.5*px)+'"/></g>';
  }).join('');
- const t=F.find(f=>f.id===(sel||hover));
+ drawTag();placePop();placeFx();
+}
+function drawTag(){
+ const px=vb[2]/Math.max(svg.clientWidth,1),t=F.find(f=>f.id===(hover||(pop.hidden?sel:null)));
  $('#tags').innerHTML=t?'<text class="tag" x="'+(t.x+8*px)+'" y="'+(t.y+5*px)+'" style="font-size:'+(14*px)+'px;stroke-width:'+(4*px)+'px">'+esc(t.name)+'</text>':'';
 }
 let hover=null,anim=0;
-function zoomTo(t,now){
+function zoomTo(t,now,key){
  const from=vb.slice(),t0=performance.now(),dur=(now||matchMedia('(prefers-reduced-motion:reduce)').matches)?0:420;
  cancelAnimationFrame(anim);
  const step=n=>{const p=dur?Math.min(1,(n-t0)/dur):1,e=1-Math.pow(1-p,3);vb=from.map((v,i)=>v+(t[i]-v)*e);svg.setAttribute('viewBox',vb.join(' '));drawPins();if(p<1)anim=requestAnimationFrame(step)};
  anim=requestAnimationFrame(step);
- const north=t[2]<W;$('#z-all').setAttribute('aria-pressed',!north);$('#z-north').setAttribute('aria-pressed',north);
+ $('#z-all').setAttribute('aria-pressed',key==='all');$('#z-north').setAttribute('aria-pressed',key==='north');
 }
-const inNorth=f=>f.x>VIEWS.north[0]&&f.x<VIEWS.north[0]+VIEWS.north[2]&&f.y>VIEWS.north[1]&&f.y<VIEWS.north[1]+VIEWS.north[3];
-$('#z-all').onclick=()=>zoomTo(VIEWS.all);$('#z-north').onclick=()=>zoomTo(VIEWS.north);
-svg.addEventListener('click',e=>{const g=e.target.closest('.fall');if(g)open(g.dataset.id,true)});
-svg.addEventListener('keydown',e=>{const g=e.target.closest('.fall');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(g.dataset.id,true)}});
-svg.addEventListener('pointerover',e=>{const g=e.target.closest('.fall');hover=g?g.dataset.id:null;drawPins()});
-svg.addEventListener('pointerleave',()=>{hover=null;drawPins()});
+/* zoom so the fall sits off-center, leaving room for the info box */
+function focusView(f){
+ const w=64,h=w*Math.max(svg.clientHeight,1)/Math.max(svg.clientWidth,1),narrow=matchMedia('(max-width:560px)').matches;
+ return [f.x-w*(narrow?.5:.3),f.y-h*(narrow?.3:.5),w,h];
+}
+$('#z-all').onclick=()=>{base='all';zoomTo(VIEWS.all,0,'all')};$('#z-north').onclick=()=>{base='north';zoomTo(VIEWS.north,0,'north')};
+svg.addEventListener('click',e=>{const g=e.target.closest('.fall');if(g)open(g.dataset.id,true,false,'map')});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.fall');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(g.dataset.id,true,false,'map')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)goBack()});
+
+/* screen position of a fall inside the map box */
+function scr(f){const p=svg.createSVGPoint();p.x=f.x;p.y=f.y;const q=p.matrixTransform(svg.getScreenCTM()),r=wrap.getBoundingClientRect();return [q.x-r.left,q.y-r.top]}
+
+/* ---------- info box ---------- */
+const photo=f=>f.photo||(AUTHOR[f.id]&&AUTHOR[f.id].photos.length?{src:AUTHOR[f.id].photos[0],own:true}:null);
+const credit=P=>P.own?'照片：作者拍攝':'照片：<a href="'+esc(P.page)+'" target="_blank" rel="noopener">'+esc(P.by)+'</a>，'+(P.licUrl?'<a href="'+esc(P.licUrl)+'" target="_blank" rel="noopener">'+esc(P.lic)+'</a>':esc(P.lic))+'，Wikimedia Commons';
+function showPop(f){
+ const P=photo(f);popId=f.id;
+ pop.classList.toggle('nophoto',!P);
+ pop.innerHTML=(P?'<img class="ph" src="'+esc(P.src)+'" alt="'+esc(f.name)+'"><p class="cr">'+credit(P)+'</p>':'')
+ +'<button class="x" aria-label="關閉資訊框">×</button>'
+ +'<h3 id="pop-h">'+esc(f.name)+'</h3><p class="pl">'+esc(f.place)+'</p>'
+ +'<dl><dt>落差</dt><dd>'+esc(f.dropText)+'</dd><dt>步道</dt><dd>'+dots(f.diff)+' '+DIFF[f.diff]+'</dd></dl>'
+ +'<div class="row"><a class="go" href="'+gmap(f)+'" target="_blank" rel="noopener">在 Google 地圖開啟</a><button class="more">看完整介紹</button></div>';
+ pop.hidden=false;
+ pop.querySelector('.x').onclick=goBack;
+ pop.querySelector('.more').onclick=()=>$('#detail').scrollIntoView({behavior:'smooth',block:'start'});
+ placePop();
+}
+function placePop(){
+ if(pop.hidden||!popId)return;
+ if(matchMedia('(max-width:560px)').matches){pop.style.left=pop.style.top='';return}
+ const [x,y]=scr(F.find(v=>v.id===popId)),Wd=wrap.clientWidth,Hd=wrap.clientHeight,pw=pop.offsetWidth,ph=pop.offsetHeight;
+ let l=x+24;if(l+pw>Wd-12)l=x-24-pw;
+ pop.style.left=Math.max(12,l)+'px';pop.style.top=Math.max(12,Math.min(y-ph/2,Hd-ph-12))+'px';
+}
+/* a small splash of water where the fall was tapped */
+function splash(f){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ if(fx)fx.el.remove();
+ const el=document.createElement('div');el.className='splash';el.setAttribute('aria-hidden','true');
+ let h='<b></b><b></b>';
+ for(let i=0;i<9;i++){const a=(-150+i*15+Math.random()*8-4)*Math.PI/180,d=22+Math.random()*18,dy=Math.sin(a)*d;
+  h+='<i style="--dx:'+(Math.cos(a)*d).toFixed(1)+'px;--up:'+dy.toFixed(1)+'px;--dn:'+(dy*.3+20).toFixed(1)+'px;animation-delay:'+(Math.random()*60|0)+'ms"></i>'}
+ el.innerHTML=h;wrap.appendChild(el);fx={el,id:f.id};placeFx();
+ setTimeout(()=>{el.remove();if(fx&&fx.el===el)fx=null},1000);
+}
+function placeFx(){if(!fx)return;const [x,y]=scr(F.find(v=>v.id===fx.id));fx.el.style.left=x+'px';fx.el.style.top=y+'px'}
+svg.addEventListener('pointerover',e=>{const g=e.target.closest('.fall'),id=g?g.dataset.id:null;if(id!==hover){hover=id;drawTag()}});
+svg.addEventListener('pointerleave',()=>{hover=null;drawTag()});
 new ResizeObserver(drawPins).observe(svg);
 
 /* ---------- list ---------- */
@@ -228,7 +303,7 @@ function renderList(){
  a.sort(by[sort]);
  $('#list').innerHTML=a.length?a.map(f=>{
   return '<li><button data-id="'+f.id+'"><span class="n">'+esc(f.name)+(f.author===true?'<small>作者走訪</small>':'')+'</span>'
-  +'<span class="p">'+esc(f.place)+'・'+esc(f.kind)+'</span>'
+  +'<span class="p">'+esc(f.place)+'<span class="k">'+esc(f.kind)+'</span></span>'
   +'<span class="r num">'+(f.drop?'約 '+f.drop+' 公尺':'落差未定')+'<br>'+dots(f.diff)+'</span></button></li>'}).join('')
   :'<li class="empty">沒有符合的瀑布，換個關鍵字或地區看看</li>';
  $('#stat').textContent=F.length+' 座瀑布';
@@ -241,19 +316,20 @@ function renderBars(){
  $('#bars').innerHTML=a.map(f=>'<div class="bar'+(sel===f.id?' on':'')+'" data-id="'+f.id+'" role="button" tabindex="0"><span class="t">'+esc(f.name)+'</span><div class="tr"><div class="fl" style="width:'+(Math.log10(f.drop)/mx*100).toFixed(1)+'%"></div></div><span class="v num">約 '+f.drop+' 公尺</span></div>').join('')
  +'<div class="ax num"><span></span><div><span>1</span><span>10</span><span>100</span><span>1000 公尺</span></div><span></span></div>';
 }
-$('#bars').onclick=e=>{const b=e.target.closest('.bar');if(b){open(b.dataset.id,true);$('#panel').scrollIntoView({behavior:'smooth',block:'start'})}};
+$('#bars').onclick=e=>{const b=e.target.closest('.bar');if(b){open(b.dataset.id,true);if(innerWidth>900)$('#panel').scrollIntoView({behavior:'smooth',block:'start'})}};
 $('#bars').onkeydown=e=>{const b=e.target.closest('.bar');if(b&&e.key==='Enter')open(b.dataset.id,true)};
 
 /* ---------- detail ---------- */
 const gmap=f=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(f.name+' '+f.place);
-function open(id,push,now){
+function open(id,push,now,from){
  const f=F.find(x=>x.id===id);if(!f){close();return}
  sel=id;if(push&&location.hash!=='#'+id)location.hash=id;
  $('#browse').style.display='none';
  const A=AUTHOR[id];
  $('#detail').innerHTML='<button class="back" id="back">← 回到清單</button>'
  +'<div class="d-head"><h2>'+esc(f.name)+'</h2></div>'
- +'<p class="d-sub">'+esc(f.place)+(f.alias?'・又稱'+esc(f.alias):'')+'</p>'
+ +'<p class="d-sub">'+esc(f.place)+(f.alias?'，又稱'+esc(f.alias):'')+'</p>'
+ +(f.photo?'<figure class="d-ph"><img src="'+esc(f.photo.src)+'" alt="'+esc(f.name)+'" loading="lazy"><figcaption>'+credit(f.photo)+'</figcaption></figure>':'')
  +'<dl class="facts"><div><dt>落差</dt><dd>'+esc(f.dropText)+'</dd></div><div><dt>類型</dt><dd>'+esc(f.kind)+'</dd></div>'
  +'<div><dt>步道難度</dt><dd>'+dots(f.diff)+' '+DIFF[f.diff]+'</dd></div><div style="grid-column:1/-1"><dt>怎麼走</dt><dd>'+esc(f.trail)+'</dd></div></dl>'
  +'<p class="note">'+esc(f.note)+'</p>'
@@ -263,12 +339,14 @@ function open(id,push,now){
    +'<blockquote>'+esc(A.quote)+'<cite>摘自《循聲》'+esc(A.from)+'</cite></blockquote></div>':'')
  +'<p class="src">資料來源：'+esc(f.src)+'</p>';
  $('#detail').classList.add('open');
- $('#back').onclick=()=>{history.pushState('',document.title,location.pathname+location.search);close()};
- if(inNorth(f)&&vb[2]===W)zoomTo(VIEWS.north,now);else if(!inNorth(f)&&vb[2]<W)zoomTo(VIEWS.all,now);else drawPins();
+ $('#back').onclick=goBack;
+ showPop(f);zoomTo(focusView(f),now,null);
+ if(push)splash(f);
  renderBars();
- if(innerWidth<=900)$('#panel').scrollIntoView({behavior:'smooth',block:'start'});
+ if(push&&from!=='map'&&innerWidth<=900)wrap.scrollIntoView({behavior:'smooth',block:'start'});
 }
-function close(){sel=null;$('#detail').classList.remove('open');$('#browse').style.display='';drawPins();renderBars()}
+function goBack(){history.pushState('',document.title,location.pathname+location.search);close()}
+function close(){sel=null;popId=null;pop.hidden=true;$('#detail').classList.remove('open');$('#browse').style.display='';zoomTo(VIEWS[base],0,base);renderBars()}
 addEventListener('hashchange',()=>{const id=location.hash.slice(1);id?open(id):close()});
 
 renderList();renderBars();drawPins();
