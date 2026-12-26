@@ -26,6 +26,90 @@ button,input,textarea{font:inherit;color:inherit}
 </head>
 <body>
 <style>
+.gate{position:fixed;inset:0;z-index:50;overflow:hidden;cursor:pointer;background:var(--bg);color:var(--ink);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.gate.out{opacity:0;transform:scale(1.02);pointer-events:none}
+.gate:focus-visible{outline:none}
+.gate:focus-visible .enter{outline:2px solid var(--acc);outline-offset:6px;border-radius:4px}
+.gate .art{position:absolute;inset:0;width:100%;height:100%}
+.gate .art .far{fill:var(--raised);opacity:.6}
+.gate .art .rock{fill:var(--land)}
+.gate .art .strata{fill:none;stroke:var(--landline);stroke-width:1.2;stroke-linecap:round}
+.gate .art .sheet{fill:var(--acc);opacity:.08}
+.gate .art .pool ellipse:first-child{fill:var(--acc);fill-opacity:.06}
+.gate .art .fall line{stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-dasharray:46 64;opacity:.45;animation:pour 2.8s linear infinite}
+.gate .art .pool{fill:none;stroke:var(--acc);opacity:.28}
+.gate .art .pool ellipse{transform-box:fill-box;transform-origin:center;animation:ripple 3.6s var(--ease) infinite}
+.gate .art .pool ellipse+ellipse{animation-delay:1.2s}.gate .art .pool ellipse+ellipse+ellipse{animation-delay:2.4s}
+.gate .t{position:absolute;z-index:1;inset-inline-start:0;bottom:0;padding:0 clamp(20px,6vw,72px) clamp(28px,8vh,80px);max-width:620px}
+.gate .k{margin:0 0 6px;font-size:14px;color:var(--mute)}
+.gate .h{margin:0;font:600 clamp(56px,11vw,112px)/1 "Noto Serif TC",serif;letter-spacing:.06em}
+.gate .s{margin:10px 0 0;font-size:clamp(17px,2vw,20px);color:var(--ink2)}
+.gate blockquote{margin-top:22px;color:var(--ink2)}
+.gate .enter{display:inline-flex;align-items:center;gap:12px;margin:28px 0 0;font-size:15px;font-weight:500;color:var(--acc)}
+.gate .enter span{position:relative;width:14px;height:14px;border:1.5px solid currentColor;border-radius:50%}
+.gate .enter span::after{content:"";position:absolute;inset:-1.5px;border:1.5px solid currentColor;border-radius:50%;animation:hint 2.4s var(--ease) infinite}
+@keyframes hint{0%{transform:scale(1);opacity:.8}80%,100%{transform:scale(2.6);opacity:0}}
+@keyframes pour{from{stroke-dashoffset:110}to{stroke-dashoffset:0}}
+@keyframes ripple{0%{transform:scale(.4);opacity:0}25%{opacity:1}100%{transform:scale(1.25);opacity:0}}
+@media (max-width:700px){.gate .art{height:58%;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}}
+html.gated{overflow:hidden}
+/* a splash wherever the page is tapped */
+.tap{position:fixed;z-index:60;width:0;height:0;pointer-events:none}
+.tap b{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border:2px solid var(--acc);border-radius:50%;opacity:0;animation:ring .75s cubic-bezier(.22,1,.36,1) forwards}
+.tap b+b{animation-delay:.12s}
+.tap i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--acc);animation:drop .7s cubic-bezier(.3,.7,.4,1) forwards}
+</style>
+<div class="gate" id="gate" role="button" tabindex="0" aria-label="進入循聲：台灣瀑布地圖">
+<svg class="art" viewBox="0 0 1000 800" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<path class="far" d="M380 360C470 300 520 330 590 250 640 190 700 120 760 140 820 160 860 110 920 90 960 80 990 100 1000 110V800H380Z"/>
+<path class="rock" d="M560 800C580 720 600 680 592 640 584 560 606 480 596 400 590 320 610 240 640 180 652 160 668 156 688 156L684 650C650 700 630 750 620 800Z"/>
+<path class="rock" d="M1000 120C960 140 900 130 860 150 800 160 760 150 728 158L732 650C780 690 860 720 1000 740Z"/>
+<rect class="sheet" x="686" y="156" width="44" height="494"/>
+<g class="strata"><path d="M638 230H686"/><path d="M626 300H684"/><path d="M648 372H688"/><path d="M630 446H684"/><path d="M642 520H686"/><path d="M598 590H682"/><path d="M734 214H820"/><path d="M732 286H860"/><path d="M736 360H830"/><path d="M734 430H880"/><path d="M732 504H840"/><path d="M736 580H870"/></g>
+<g class="fall"><line x1="694" y1="168" x2="694" y2="640" style="animation-delay:-0s"/><line x1="703" y1="160" x2="703" y2="650" style="animation-delay:-0.7s"/><line x1="712" y1="164" x2="712" y2="644" style="animation-delay:-1.3s"/><line x1="721" y1="172" x2="721" y2="636" style="animation-delay:-0.4s"/><line x1="698" y1="260" x2="698" y2="640" style="animation-delay:-1.9s"/><line x1="716" y1="250" x2="716" y2="646" style="animation-delay:-1.1s"/><line x1="707" y1="200" x2="707" y2="648" style="animation-delay:-2.3s"/></g>
+<g class="pool"><ellipse cx="708" cy="664" rx="110" ry="16"/><ellipse cx="708" cy="664" rx="110" ry="16"/><ellipse cx="708" cy="664" rx="110" ry="16"/></g>
+</svg>
+<div class="t" aria-hidden="true">
+<p class="k">自然書寫小書《循聲》附錄</p>
+<p class="h">循聲</p>
+<p class="s">台灣瀑布地圖，收錄 <span id="gate-n">37</span> 座瀑布</p>
+<blockquote>那聲音不像被節拍器框住的練習曲，卻是一段徹底放開手腳、沒有固定拍號的自由即興。<cite>〈秀峰瀑布〉</cite></blockquote>
+<p class="enter"><span></span>點一下畫面，進入地圖</p>
+</div>
+</div>
+<script>
+{
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* every tap anywhere makes a small splash; map pins draw their own */
+addEventListener('pointerdown',e=>{
+ if(still()||e.button>0||e.target.closest?.('#map .fall'))return;
+ const el=document.createElement('div');el.className='tap';el.setAttribute('aria-hidden','true');
+ el.style.left=e.clientX+'px';el.style.top=e.clientY+'px';
+ let h='<b></b><b></b>';
+ for(let k=0;k<7;k++){const a=-Math.PI*(.1+.8*k/6),d=18+Math.random()*14;h+='<i style="--dx:'+(Math.cos(a)*d).toFixed(1)+'px;--up:'+(Math.sin(a)*d).toFixed(1)+'px;--dn:'+(Math.sin(a)*d*.2+16).toFixed(1)+'px"></i>'}
+ el.innerHTML=h;document.body.appendChild(el);setTimeout(()=>el.remove(),1000);
+},true);
+const g=document.getElementById('gate');
+let seen=false;try{seen=sessionStorage.getItem('gate')==='1'}catch(e){}
+if(seen)g.remove();else{
+ document.documentElement.classList.add('gated');
+ const rest=()=>[...document.body.children].filter(e=>e!==g&&e.tagName!=='SCRIPT'&&e.tagName!=='STYLE');
+ addEventListener('DOMContentLoaded',()=>{rest().forEach(e=>e.inert=true);g.focus({preventScroll:true})});
+ let done=false;
+ const enter=()=>{
+  if(done)return;done=true;
+  try{sessionStorage.setItem('gate','1')}catch(e){}
+  rest().forEach(e=>e.inert=false);document.documentElement.classList.remove('gated');
+  if(still()){g.remove();return}
+  setTimeout(()=>g.classList.add('out'),220);
+  setTimeout(()=>g.remove(),1100);
+ };
+ g.addEventListener('click',enter);
+ g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enter()}});
+}
+}
+</script>
+<style>
 header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:20px clamp(16px,3vw,32px) 12px;max-width:1440px;margin:0 auto}
 header h1{font-size:clamp(28px,3.2vw,40px)}
 header p{margin:0;color:var(--ink2);font-size:15px}
